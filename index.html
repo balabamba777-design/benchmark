@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PCBENCH 3D — Официальный сайт бенчмарка и расшифровка очков ПК</title>
+    <meta name="description" content="Официальный сайт 3D-стресс-теста PC Stress Benchmark 3D. Узнайте уровень вашего компьютера по набранным очкам, проверьте FPS на 3 000 000 объектов и получите рекомендации по апгрейду.">
+    <meta name="keywords" content="PC Stress Benchmark 3D, бенчмарк ПК, тест видеокарты, проверка процессора, очки бенчмарка, апгрейд ПК, Steam">
+    <meta name="robots" content="index, follow">
+    <meta property="og:title" content="PCBENCH 3D — Расшифровка очков и рейтинг вашего ПК">
+    <meta property="og:description" content="Введите свои баллы из PC Stress Benchmark 3D, узнайте класс вашего компьютера и получите персональные советы по улучшению.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%232e2e2e'/%3E%3Ctext x='12' y='46' font-family='Arial' font-weight='900' font-size='40' fill='%23e54d26'%3EP%3C/text%3E%3C/svg%3E">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #333333;
+            color: #9e9e9e;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            line-height: 1.55;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .wrapper {
+            width: 100%;
+            max-width: 960px;
+            padding: 58px 24px 40px;
+        }
+        /* Шапка в стиле макета */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 54px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .logo {
+            font-size: 38px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            color: #ffffff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            user-select: none;
+        }
+        .logo span.accent {
+            color: #e54d26;
+        }
+        nav {
+            display: flex;
+            gap: 6px;
+        }
+        .nav-btn {
+            background-color: #e54d26;
+            color: #ffffff;
+            border: none;
+            padding: 12px 26px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .nav-btn:hover {
+            background-color: #f05a33;
+        }
+        .nav-btn.active {
+            background-color: #ffffff;
+            color: #2b2b2b;
+        }
+
+        /* Основная трёхколоночная сетка */
+        .columns {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0;
+            margin-bottom: 34px;
+        }
+        .col {
+            padding: 0 26px;
+        }
+        .col:first-child {
+            padding-left: 0;
+        }
+        .col:last-child {
+            padding-right: 0;
+        }
+        .col + .col {
+            border-left: 1px solid #444444;
+        }
+        h2 {
+            color: #e2e2e2;
+            font-size: 20px;
+            font-weight: 400;
+            margin-bottom: 18px;
+        }
+        p {
+            margin-bottom: 14px;
+            color: #9a9a9a;
+        }
+        .more-link {
+            display: inline-block;
+            color: #cccccc;
+            text-decoration: none;
+            font-size: 13px;
+            margin-top: 6px;
+            cursor: pointer;
+        }
+        .more-link:hover {
+            color: #e54d26;
+        }
+
+        /* Список уровней ПК в 3-й колонке как плашки меню на референсе */
+        .tier-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .tier-item {
+            background-color: #e54d26;
+            color: #ffffff;
+            padding: 7px 12px;
+            font-size: 12.5px;
+            border-radius: 2px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.15s;
+        }
+        .tier-item:hover {
+            background-color: #f25c35;
+        }
+        .tier-item.selected {
+            background-color: #262626;
+            color: #e0e0e0;
+            border-left: 3px solid #e54d26;
+        }
+        .tier-pts {
+            font-weight: 700;
+            font-size: 11.5px;
+            opacity: 0.92;
+        }
+
+        /* Интерактивный калькулятор баллов и подробная таблица */
+        .panel-box {
+            background-color: #2b2b2b;
+            border: 1px solid #424242;
+            border-radius: 3px;
+            padding: 22px 24px;
+            margin-bottom: 24px;
+        }
+        .calc-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .calc-input {
+            background-color: #222222;
+            border: 1px solid #4a4a4a;
+            color: #ffffff;
+            padding: 10px 14px;
+            font-size: 15px;
+            border-radius: 3px;
+            width: 220px;
+            outline: none;
+        }
+        .calc-input:focus {
+            border-color: #e54d26;
+        }
+        .calc-select {
+            background-color: #222222;
+            border: 1px solid #4a4a4a;
+            color: #e0e0e0;
+            padding: 10px 12px;
+            font-size: 13px;
+            border-radius: 3px;
+            outline: none;
+        }
+        .calc-submit {
+            background-color: #e54d26;
+            color: #ffffff;
+            border: none;
+            padding: 10px 22px;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .calc-submit:hover {
+            background-color: #f05a33;
+        }
+        .verdict-card {
+            background-color: #242424;
+            border-left: 4px solid #e54d26;
+            padding: 14px 18px;
+            border-radius: 2px;
+        }
+        .verdict-title {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .verdict-title span {
+            color: #e54d26;
+        }
+        .verdict-advice {
+            color: #bdbdbd;
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        /* Таблица всех диапазонов */
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .score-table th {
+            text-align: left;
+            color: #ffffff;
+            background-color: #242424;
+            padding: 10px 12px;
+            border-bottom: 2px solid #e54d26;
+            font-size: 12.5px;
+            text-transform: uppercase;
+        }
+        .score-table td {
+            padding: 11px 12px;
+            border-bottom: 1px solid #3c3c3c;
+            color: #b0b0b0;
+            vertical-align: top;
+        }
+        .score-table tr:hover td {
+            background-color: #2f2f2f;
+        }
+        .badge-pts {
+            color: #e54d26;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .badge-rank {
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* Соцкнопки справа как на референсе */
+        .social-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-bottom: 22px;
+        }
+        .social-btn {
+            background-color: #828282;
+            color: #262626;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 3px;
+            transition: background-color 0.15s, color 0.15s;
+        }
+        .social-btn:hover {
+            background-color: #e54d26;
+            color: #ffffff;
+        }
+
+        /* Декоративная полоса и футер */
+        .stripe-bar {
+            height: 18px;
+            width: 100%;
+            background-color: #2a2a2a;
+            background-image: repeating-linear-gradient(
+                -45deg,
+                #262626,
+                #262626 3px,
+                #303030 3px,
+                #303030 6px
+            );
+            margin-bottom: 14px;
+            border-radius: 2px;
+        }
+        footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            font-size: 11px;
+            color: #888888;
+            text-transform: uppercase;
+        }
+        footer a {
+            color: #e54d26;
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 780px) {
+            .columns {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+            .col, .col:first-child, .col:last-child {
+                padding: 0;
+                border-left: none;
+                border-top: 1px solid #444444;
+                padding-top: 22px;
+            }
+            .col:first-child {
+                border-top: none;
+                padding-top: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <header>
+            <a href="#home" class="logo" onclick="switchTab('home'); return false;">
+                <span class="accent">PC</span>BENCH
+            </a>
+            <nav>
+                <button class="nav-btn active" id="btn-home" onclick="switchTab('home')">ГЛАВНАЯ</button>
+                <button class="nav-btn" id="btn-tiers" onclick="switchTab('tiers')">ТАБЛИЦА ОЧКОВ</button>
+                <button class="nav-btn" id="btn-upgrade" onclick="switchTab('upgrade')">СОВЕТЫ ПО АПГРЕЙДУ</button>
+            </nav>
+        </header>
+
+        <!-- Три колонки в стиле макета -->
+        <section class="columns">
+            <div class="col">
+                <h2>Добро пожаловать!</h2>
+                <p>
+                    <strong>PC Stress Benchmark 3D</strong> — это честный 3D-стресс-тест процессора и видеокарты на полигоне до 3 000 000 объектов с плавным увеличением дальности прорисовки от 25 до 120 метров.
+                </p>
+                <p>
+                    Если во время теста частота кадров падает ниже 10 FPS, программа фиксирует предел вашей системы и начисляет итоговый рейтинг. Введите свои баллы ниже, чтобы узнать класс ПК.
+                </p>
+                <a class="more-link" onclick="switchTab('tiers')">Смотреть все ранги →</a>
+            </div>
+
+            <div class="col">
+                <h2>Как считаются очки?</h2>
+                <p>
+                    Итоговый счёт зависит от трёх факторов: выбранного количества 3D-объектов (от 500 тыс. до 3 млн), пройденной дистанции прорисовки до падения ниже 10 FPS и среднего кадра в секунду.
+                </p>
+                <p>
+                    Чем дальше камера продвинулась без критических просадок, тем выше коэффициент сложности и итоговый балл вашего компьютера.
+                </p>
+                <a class="more-link" onclick="switchTab('upgrade')">Нужен ли апгрейд? →</a>
+            </div>
+
+            <div class="col">
+                <h2>Уровни компьютеров</h2>
+                <ul class="tier-list" id="tierList">
+                    <li class="tier-item selected" onclick="selectTier(0)">
+                        <span>1. Офисный / Базовый ПК</span>
+                        <span class="tier-pts">0 – 1 200</span>
+                    </li>
+                    <li class="tier-item" onclick="selectTier(1)">
+                        <span>2. Начальный игровой</span>
+                        <span class="tier-pts">1 201 – 3 000</span>
+                    </li>
+                    <li class="tier-item" onclick="selectTier(2)">
+                        <span>3. Средний игровой ПК</span>
+                        <span class="tier-pts">3 001 – 6 000</span>
+                    </li>
+                    <li class="tier-item" onclick="selectTier(3)">
+                        <span>4. Мощная сборка (2K)</span>
+                        <span class="tier-pts">6 001 – 10 000</span>
+                    </li>
+                    <li class="tier-item" onclick="selectTier(4)">
+                        <span>5. Флагман / Ультра (4K)</span>
+                        <span class="tier-pts">10 001+</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Вкладка 1: Интерактивный анализатор очков -->
+        <section id="tab-home" class="panel-box">
+            <h2>Проверить свой результат из игры</h2>
+            <div class="calc-row">
+                <input type="number" id="scoreInput" class="calc-input" placeholder="Введите очки (напр. 4250)" min="0" max="999999" value="4250">
+                <select id="presetSelect" class="calc-select">
+                    <option value="1">Полигон: 1 000 000 объектов (Стандарт)</option>
+                    <option value="0.5">Полигон: 500 000 объектов (Лёгкий)</option>
+                    <option value="2">Полигон: 2 000 000 объектов (Тяжёлый)</option>
+                    <option value="3">Полигон: 3 000 000 объектов (Экстрим)</option>
+                </select>
+                <button class="calc-submit" onclick="evaluateScore()">РАСШИФРОВАТЬ БАЛЛЫ</button>
+            </div>
+            <div class="verdict-card" id="verdictCard">
+                <div class="verdict-title" id="verdictTitle">Уровень ПК: <span>Средний игровой компьютер (3 001 – 6 000 баллов)</span></div>
+                <p class="verdict-advice" id="verdictAdvice">
+                    <strong>Совет по улучшению:</strong> Апгрейд прямо сейчас не обязателен. Ваш ПК уверенно справляется с плотной 3D-геометрией на средних и высоких настройках. Если планируете играть в 2K/4K или с трассировкой лучей, в первую очередь обновите видеокарту (GPU).
+                </p>
+            </div>
+        </section>
+
+        <!-- Вкладка 2: Полная таблица очков и советов -->
+        <section id="tab-tiers" class="panel-box hidden">
+            <h2>Подробная таблица очков и рекомендации по обновлению ПК</h2>
+            <table class="score-table">
+                <thead>
+                    <tr>
+                        <th>Очки (1 млн объектов)</th>
+                        <th>Уровень компьютера</th>
+                        <th>Поведение в тесте</th>
+                        <th>Совет: улучшать или нет?</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="badge-pts">0 – 1 200</td>
+                        <td class="badge-rank">Офисный ПК / Встроенная графика</td>
+                        <td>Тест останавливается на 35–55 м из-за падения ниже 10 FPS.</td>
+                        <td><strong>Стоит улучшить:</strong> Добавьте дискретную видеокарту и проверьте, чтобы оперативная память работала в двухканальном режиме (16 ГБ+).</td>
+                    </tr>
+                    <tr>
+                        <td class="badge-pts">1 201 – 3 000</td>
+                        <td class="badge-rank">Начальный игровой ПК</td>
+                        <td>Проходит 60–85 м на 1 млн деталей, тяжёлые сцены вызывают просадки.</td>
+                        <td><strong>Умеренный апгрейд:</strong> Для Full HD на средних настройках ещё послужит, но для современных игр стоит обновить видеокарту среднего сегмента.</td>
+                    </tr>
+                    <tr>
+                        <td class="badge-pts">3 001 – 6 000</td>
+                        <td class="badge-rank">Средний игровой ПК</td>
+                        <td>Уверенно проходит 90–120 м на 1 млн объектов со стабильным кадром.</td>
+                        <td><strong>Не срочно:</strong> Отличный баланс цены и мощности. Обновляйте систему только при переходе на монитор 144+ Гц или разрешение 2K.</td>
+                    </tr>
+                    <tr>
+                        <td class="badge-pts">6 001 – 10 000</td>
+                        <td class="badge-rank">Мощная игровая сборка</td>
+                        <td>100% прохождение 1–2 млн объектов с высоким запасом FPS.</td>
+                        <td><strong>Улучшать не нужно:</strong> Вашего ПК с запасом хватит на ближайшие 2–3 года для любых игр на высоких/ультра настройках.</td>
+                    </tr>
+                    <tr>
+                        <td class="badge-pts">10 001+</td>
+                        <td class="badge-rank">Флагман / Энтузиаст</td>
+                        <td>Выдерживает даже экстрим-режим на 3 000 000 деталей.</td>
+                        <td><strong>Апгрейд не требуется:</strong> Топовая производительность. Максимум — следите за температурами и охлаждением под длительной нагрузкой.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Вкладка 3: Советы по апгрейду -->
+        <section id="tab-upgrade" class="panel-box hidden">
+            <h2>Что именно улучшать, если FPS упал слишком рано?</h2>
+            <p>
+                <strong>1. Тест остановился на 25–45 метрах (мало очков на 500 тыс. деталей):</strong><br>
+                Основное узкое место — слабая или встроенная видеокарта (GPU). Установка даже недорогой дискретной видеокарты увеличит результат в 3–4 раза.
+            </p>
+            <p>
+                <strong>2. Хороший FPS вблизи, но резкий обвал при увеличении дальности до 90–120 м:</strong><br>
+                В сцене возрастает количество вызовов отрисовки (Draw Calls), что нагружает однопоточную производительность процессора (CPU) и пропускную способность оперативной памяти. Поможет апгрейд процессора и включение XMP/EXPO профиля ОЗУ.
+            </p>
+            <p style="margin-bottom:0;">
+                <strong>3. Сравнение результатов в Steam:</strong><br>
+                Для честного сравнения с друзьями всегда запускайте авто-стресс-тест <strong>[B]</strong> в полноэкранном режиме <strong>[F11]</strong> на пресете <strong>1 000 000 объектов</strong> с закрытыми фоновыми программами.
+            </p>
+        </section>
+
+        <div class="social-row">
+            <a href="#steam" class="social-btn" onclick="switchTab('home'); return false;">steam</a>
+            <a href="#yandex" class="social-btn" onclick="switchTab('tiers'); return false;">yandex</a>
+            <a href="#google" class="social-btn" onclick="switchTab('upgrade'); return false;">google</a>
+        </div>
+
+        <div class="stripe-bar"></div>
+
+        <footer>
+            <span>PCBENCH 3D © 2026</span>
+            <a href="#privacy" onclick="switchTab('upgrade'); return false;">РЕКОМЕНДАЦИИ ПО ТЕСТИРОВАНИЮ</a>
+        </footer>
+    </div>
+
+    <script>
+        const tiersData = [
+            {
+                range: "0 – 1 200 баллов",
+                name: "Офисный / Базовый ПК",
+                sample: 850,
+                advice: "Совет по улучшению: Рекомендуется апгрейд. Если в ПК используется встроенная графика, установка дискретной видеокарты и 16 ГБ ОЗУ в двухканальном режиме даст кратный прирост FPS."
+            },
+            {
+                range: "1 201 – 3 000 баллов",
+                name: "Начальный игровой ПК",
+                sample: 2150,
+                advice: "Совет по улучшению: Можно запланировать апгрейд видеокарты. Система тянет базовые 3D-сцены, но на высокой дальности прорисовки уже упирается в производительность GPU."
+            },
+            {
+                range: "3 001 – 6 000 баллов",
+                name: "Средний игровой компьютер",
+                sample: 4250,
+                advice: "Совет по улучшению: Апгрейд прямо сейчас не обязателен. Ваш ПК уверенно справляется с плотной 3D-геометрией. Обновляйте видеокарту только при переходе на 2K/4K монитор."
+            },
+            {
+                range: "6 001 – 10 000 баллов",
+                name: "Мощная игровая сборка",
+                sample: 7800,
+                advice: "Совет по улучшению: Улучшать ПК не требуется. Отличный запас производительности процессора и видеокарты для любых современных игр на высоких и ультра настройках."
+            },
+            {
+                range: "10 001+ баллов",
+                name: "Флагман / Топ-система",
+                sample: 12400,
+                advice: "Совет по улучшению: Апгрейд абсолютно не нужен. Ваш компьютер входит в высшую лигу и справляется даже с экстремальными сценами на 3 000 000 объектов."
+            }
+        ];
+
+        function switchTab(tab) {
+            document.getElementById('tab-home').classList.toggle('hidden', tab !== 'home');
+            document.getElementById('tab-tiers').classList.toggle('hidden', tab !== 'tiers');
+            document.getElementById('tab-upgrade').classList.toggle('hidden', tab !== 'upgrade');
+
+            document.getElementById('btn-home').classList.toggle('active', tab === 'home');
+            document.getElementById('btn-tiers').classList.toggle('active', tab === 'tiers');
+            document.getElementById('btn-upgrade').classList.toggle('active', tab === 'upgrade');
+        }
+
+        function selectTier(idx) {
+            const items = document.querySelectorAll('.tier-item');
+            items.forEach((el, i) => el.classList.toggle('selected', i === idx));
+
+            const t = tiersData[idx];
+            document.getElementById('scoreInput').value = t.sample;
+            document.getElementById('presetSelect').value = "1";
+            document.getElementById('verdictTitle').innerHTML = `Уровень ПК: <span>${t.name} (${t.range})</span>`;
+            document.getElementById('verdictAdvice').innerHTML = `<strong>${t.advice.split(':')[0]}:</strong>${t.advice.substring(t.advice.indexOf(':') + 1)}`;
+            switchTab('home');
+        }
+
+        function evaluateScore() {
+            const rawScore = Math.max(0, parseInt(document.getElementById('scoreInput').value || '0', 10));
+            const factor = parseFloat(document.getElementById('presetSelect').value || '1');
+            const normalized = Math.round(rawScore / factor);
+
+            let idx = 0;
+            if (normalized > 10000) idx = 4;
+            else if (normalized > 6000) idx = 3;
+            else if (normalized > 3000) idx = 2;
+            else if (normalized > 1200) idx = 1;
+
+            const items = document.querySelectorAll('.tier-item');
+            items.forEach((el, i) => el.classList.toggle('selected', i === idx));
+
+            const t = tiersData[idx];
+            const normNote = factor !== 1 ? ` (эквивалент ${normalized.toLocaleString('ru-RU')} б. на 1 млн объектов)` : '';
+            document.getElementById('verdictTitle').innerHTML = `Уровень ПК: <span>${t.name}</span>${normNote}`;
+            document.getElementById('verdictAdvice').innerHTML = `<strong>${t.advice.split(':')[0]}:</strong>${t.advice.substring(t.advice.indexOf(':') + 1)}`;
+        }
+    </script>
+</body>
+</html>
